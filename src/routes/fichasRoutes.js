@@ -3,16 +3,14 @@ import { listarFichas, obtenerFicha } from '../controllers/fichasControllers.js'
 
 const router = Router();
 
-/**
- * GET /api/fichas
- * Devuelve las fichas publicadas. Filtros opcionales: ?materia=1&nivel=1
- */
+// Devuelve las fichas publicadas GET /api/fichas
 router.get('/', listarFichas);
 
-/**
- * GET /api/fichas/:id
- * Devuelve una ficha publicada por su id.
- */
+// Devuelve una ficha publicada por su id GET /api/fichas/:id
 router.get('/:id', obtenerFicha);
+
+
+
+
 
 export default router;
