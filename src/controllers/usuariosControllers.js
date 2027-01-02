@@ -1,6 +1,6 @@
 import bcrypt from "bcryptjs"
 import jwt from "jsonwebtoken"
-import { obtenerUsuarioPorEmail } from "../models/usuariosModels.js"
+import { obtenerUsuarioPorEmail, crearUsuario } from "../models/usuariosModels.js"
 
 
 //iniiciamos sesión y devuelve un token de jwt
@@ -48,7 +48,34 @@ export const loginUsuario = async (req, res) => {
 
     } catch (error) {
         console.error(error);
-        res.status(500).json({error: `Error al iniciar sesión`})
-        
+        res.status(500).json({ error: `Error al iniciar sesión` })
+
+    }
+}
+
+export const registrarUsuario = async (req, res) => {
+    try {
+        //cogemos los datos del body
+        const { nombre, email, password } = req.body
+
+        //si falta uno, error
+        if (!nombre || !email || !password) {
+            return res.status(400).json({ error: "Falta alguno de los datos" })
+        }
+
+        //comprobamos si el mail está registrado
+        if (await obtenerUsuarioPorEmail(email)) {
+            return res.status(409).json({ error: "Este email ya está registrado" })
+        }
+
+        //ciframos la contraseña
+        const passwordCifrada = await bcrypt.hash(password, 10)
+
+        //creamos el usuario(el rol va ya prefijado en el modelo)
+        const usuario = await crearUsuario(nombre, email, passwordCifrada)
+        res.status(201).json({ usuario })
+    } catch (error) {
+        console.error(error)
+        res.status(500).json({ error: "Error al registrar este usuario" })
     }
 }
