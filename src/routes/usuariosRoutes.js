@@ -1,5 +1,5 @@
 import { Router } from "express"
-import { loginUsuario, registrarUsuario } from "../controllers/usuariosControllers.js"
+import { loginUsuario, registrarUsuario, crearUsuarioAdmin } from "../controllers/usuariosControllers.js"
 import { verificarToken, verificarRol } from "../middlewares/authMiddleware.js"
 const router = Router()
 
@@ -14,5 +14,10 @@ router.get('/admin', verificarToken, verificarRol('admin'), (req, res) => {
 //registra un usuario padre/madre
 router.post("/registro", registrarUsuario)
 
+/**
+ * POST /api/usuarios
+ * Da de alta a un profesor o a un editor. Solo puede usarla el admin.
+ */
+router.post("/", verificarToken, verificarRol("admin"), crearUsuarioAdmin)
 
 export default router;

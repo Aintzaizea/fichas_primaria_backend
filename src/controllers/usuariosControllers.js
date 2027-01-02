@@ -79,3 +79,33 @@ export const registrarUsuario = async (req, res) => {
         res.status(500).json({ error: "Error al registrar este usuario" })
     }
 }
+
+// da de alta a un profesor o a un editor (soloadmin)
+export const crearUsuarioAdmin = async (req, res) => {
+    try {
+        const { nombre, email, password, rol } = req.body
+        if (!nombre || !email || !password || !rol) {
+            return res.status(400).json({ error: "Falta alguno de los datos" })
+        }
+
+        // solo se pueden crear profesores o editores
+        if (!["profesor", "editor"].includes(rol)) {
+            return res.status(400).json({ error: "El rol solo puede ser profesor o editor" })
+        }
+
+        // comprobamos si el email ya está registrado
+        if (await obtenerUsuarioPorEmail(email)) {
+            return res.status(409).json({ error: "Este email ya está registrado" })
+        }
+
+        // ciframos la contraseña
+        const passwordCifrada = await bcrypt.hash(password, 10)
+
+        // creamos el usuario con el rol indicado (el últmo dato es el rol)
+        const usuario = await crearUsuario(nombre, email, passwordCifrada, rol)
+        res.status(201).json({ usuario })
+    } catch (error) {
+        console.error(error)
+        res.status(500).json({ error: "Error al crear el usuario" })
+    }
+}
